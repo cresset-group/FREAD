@@ -11,7 +11,6 @@ import os
 from array import array
 from bisect import bisect_left
 
-from IPython import embed
 
 class OverridableField(object):
   "Descriptor to access a fields that should be the same for all contents of the owner object"
@@ -260,10 +259,7 @@ def deTokenize(separator, words, gaps):
 def binarySearch(lst, value, low=0, high=None):
     if high == None:
       high = len(lst)
-    try:
-        mid = bisect_left(lst, value, low, high)
-    except:
-        embed()
+    mid = bisect_left(lst, value, low, high)
 
     if mid < len(lst) and lst[mid] == value:
       return mid
