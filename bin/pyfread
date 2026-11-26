@@ -10,15 +10,13 @@ from optparse import OptionParser
 import numpy # Just to test if we have numpy installed.
 
 # Make sure we can import stuff from this file's directory
-sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])))
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(sys.argv[0])), "lib-python")))
-#sys.path.extend(os.environ['PATH'].split(':'))
+scriptpath = os.path.dirname(os.path.realpath(__file__))
+sys.path.append(scriptpath)
+sys.path.append(os.path.join(os.path.dirname(scriptpath), "lib", "python"))
 
 from prosci.loops.fread import Fread
 
-scriptpath = os.path.dirname(sys.argv[0])
-
-VERSION = "PyFREAD 1.02 (build "+str(datetime.date.fromtimestamp(os.path.getmtime(sys.argv[0])))+")"
+VERSION = "PyFREAD 1.02 (build "+str(datetime.date.fromtimestamp(os.path.getmtime(__file__)))+")"
 
 
 longVersion = """
@@ -129,7 +127,7 @@ You could recreate the same sort order with this linux command:
 """
 
 
-def main():
+def main(argv=None):
     parser = OptionParser(version=VERSION, usage=USAGE)
     
     #allowed=("arrayindex", "verbose", "noclose", "nomeld", "version", "nostrucdir", "nodecoys", "nomodels", "loop_sequence", "chain", "mutate")
@@ -244,7 +242,7 @@ def main():
                       default="",
                       help="FREAD summary file (or list of FREAD loop IDs separated by newlines) listing the only loops to be accepted in this FREAD run. This is useful for first running FREAD without structure output, deciding on some loops of interest, and then re-running FREAD to obtain the 3D models of only a few interesting loops.")
     
-    (opts, args) = parser.parse_args()
+    (opts, args) = parser.parse_args(argv)
     
     if opts.copyright:
         print(longVersion)

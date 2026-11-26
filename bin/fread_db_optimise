@@ -8,8 +8,9 @@ import os.path
 import sqlite3 as sql
 
 # Make sure we can import stuff from this file's directory
-sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])))
-sys.path.extend(os.environ['PATH'].split(':'))
+scriptpath = os.path.dirname(os.path.realpath(__file__))
+sys.path.append(scriptpath)
+sys.path.append(os.path.join(os.path.dirname(scriptpath), "lib", "python"))
 
 from prosci.shell import Params
 
