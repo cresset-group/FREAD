@@ -178,6 +178,9 @@ def main(argv=None):
     parser.add_option("--loopsuffix", dest="loopsuffix", default="", 
                       help="Add SUFFIX to the end of the paths specified by --strucdir DIRECTORY and --summary FILENAME (before the file extension).")
                       
+    parser.add_option("--decoy_name_prefix", dest="decoy_name_prefix", default="",
+                      help="Add PREFIX to the start of the decoy names written to the summary file and used to name the structure files.")
+
     parser.add_option("--loop_sequence", dest="write_decoy_sequence", default=False,
                       action="store_true", help="Include each database fragment's sequence in the result summary.")
 
@@ -307,7 +310,8 @@ def main(argv=None):
         write_decoys = opts.write_decoys,
         write_models = opts.write_models,
         write_decoy_sequence = opts.write_decoy_sequence,
-        idfilter = idfilter)
+        idfilter = idfilter,
+        decoy_name_prefix = opts.decoy_name_prefix)
     
     
     frd.note("Finished")

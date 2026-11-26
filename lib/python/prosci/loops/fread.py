@@ -589,11 +589,11 @@ class Fread(object):
     self.idecoy = 0
     
   
-  def write_summary(self, outstream=sys.stdout, write_decoy_sequence=False):
+  def write_summary(self, outstream=sys.stdout, write_decoy_sequence=False, decoy_name_prefix=""):
     """Write summary information to specified output stream.
     """
     for decoy in self.results:
-      outstream.write("%s_%d%s_%d\t%d\t%.3f\t%.3f\t%d" % (decoy.struc, decoy.startres, decoy.startinscode, decoy.length, decoy.score, decoy.internal_rmsd, decoy.anchor_rmsd_open, decoy.iterations))
+      outstream.write("%s%s_%d%s_%d\t%d\t%.3f\t%.3f\t%d" % (decoy_name_prefix, decoy.struc, decoy.startres, decoy.startinscode, decoy.length, decoy.score, decoy.internal_rmsd, decoy.anchor_rmsd_open, decoy.iterations))
       if write_decoy_sequence:
         outstream.write("\t%s" % (decoy.seq))
       if self.calculate_contacts:
@@ -605,7 +605,7 @@ class Fread(object):
       outstream.write("\n")
   
   
-  def write_decoy_structures(self, out_dir, top=0, suffix=".loop.atm", idfilter=[]):
+  def write_decoy_structures(self, out_dir, top=0, suffix=".loop.atm", idfilter=[], decoy_name_prefix=""):
     """Write decoy structure files (PDB format) to specified directory.
     """
     if self.no_structure_output:
@@ -624,7 +624,7 @@ class Fread(object):
       if idfilter and (decoyname not in idfilter):
         continue
       
-      decoyfile = os.path.join(out_dir, decoyname+suffix)
+      decoyfile = os.path.join(out_dir, decoy_name_prefix+decoyname+suffix)
       f = open(decoyfile, "w")
       try:
         for r in decoy.nanchor:
@@ -663,7 +663,7 @@ class Fread(object):
     return model
   
   
-  def write_model_structures(self, out_dir, top=0, suffix=".model.atm", idfilter=[]):
+  def write_model_structures(self, out_dir, top=0, suffix=".model.atm", idfilter=[], decoy_name_prefix=""):
     """Write model structure files (PDB format), including decoy residues, to specified directory.
     """
     
@@ -685,7 +685,7 @@ class Fread(object):
       if idfilter and (decoyname not in idfilter):
         continue
       
-      decoyfile = os.path.join(out_dir, decoyname+suffix)
+      decoyfile = os.path.join(out_dir, decoy_name_prefix+decoyname+suffix)
       
       model = self.assemble_model(decoy)
       
@@ -724,6 +724,7 @@ class Fread(object):
                       f_stop_search = None,
                       f_filter = None,
                       idfilter = [],
+                      decoy_name_prefix = "",
                       **kwargs):
       """Search the given database and return a list of decoys for the given loop.
       """
@@ -785,18 +786,18 @@ class Fread(object):
       # Write results to STDOUT or a file, if one was specified
       if summary_file_name:
         if summary_file_name == "-":
-          self.write_summary(sys.stdout, write_decoy_sequence=write_decoy_sequence)
+          self.write_summary(sys.stdout, write_decoy_sequence=write_decoy_sequence, decoy_name_prefix=decoy_name_prefix)
         else:
           root, ext = os.path.splitext(summary_file_name)
           outstream = open(root + loopsuffix + ext, "w")
-          self.write_summary(outstream, write_decoy_sequence=write_decoy_sequence)
+          self.write_summary(outstream, write_decoy_sequence=write_decoy_sequence, decoy_name_prefix=decoy_name_prefix)
           outstream.close()
       
       if not self.no_structure_output:
         if write_decoys:
-          self.write_decoy_structures(strucdir + loopsuffix, suffix=".loop.pdb", idfilter = idfilter)
+          self.write_decoy_structures(strucdir + loopsuffix, suffix=".loop.pdb", idfilter = idfilter, decoy_name_prefix = decoy_name_prefix)
         if write_models:
-          self.write_model_structures(strucdir + loopsuffix, suffix=".model.pdb", idfilter = idfilter)
+          self.write_model_structures(strucdir + loopsuffix, suffix=".model.pdb", idfilter = idfilter, decoy_name_prefix = decoy_name_prefix)
       
       return self.results
 
