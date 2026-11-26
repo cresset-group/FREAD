@@ -415,14 +415,14 @@ class Pdb(object):
                 #  raise IOError()
                 f = gzip.open(pdb)
                 try:
-                  self.parse_file(f)
+                  self.parse_file(f, pdb)
                 finally:
                   f.close()
                 self.code = basename_noext(self.code)
               except IOError:
                 f = open(pdb)
                 try:
-                  self.parse_file(f)
+                  self.parse_file(f, pdb)
                 finally:
                   f.close()
             else:
@@ -512,7 +512,7 @@ class Pdb(object):
     def get_ligand_string(self):
         return join("\n", self.ligands) + "\n"
     
-    def parse_file(self, data):
+    def parse_file(self, data, file_name='Unknown'):
         """parse_file(data) : sets this Pdb object to contain the given data.
         
         data can be any iterable object, containing objects whose string representation corresponds to a line in a PDB file."""
@@ -556,7 +556,7 @@ class Pdb(object):
                 must_renumber |= atm.iatom < 0
               
         if not atoms:
-            sys.stderr.write("WARNING: Failed to parse ATM file for pdb '%s' (file: %s). No valid ATOM coodinates?\n" % (self.code, file))
+            sys.stderr.write("WARNING: Failed to parse ATM file for pdb '%s' (file: %s). No valid ATOM coodinates?\n" % (self.code, file_name))
         
         self.data = atoms
         self.ligands = ligands
