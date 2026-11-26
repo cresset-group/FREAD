@@ -1,1 +1,3 @@
 build/
+bin/pyfread_cpp/ccd
+bin/pyfread_cpp/ccd.exe

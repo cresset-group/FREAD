@@ -13,6 +13,22 @@ class CCDException(RuntimeError):
   pass
 
 
+def find_ccd():
+  """Path of the ccd program: $FREAD_CCD if set, else bin/pyfread_cpp/ccd in this source tree,
+  else pyfread_cpp/ccd next to the running script (after setup.py install)."""
+  name = "ccd.exe" if sys.platform == "win32" else "ccd"
+  root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+  candidates = [
+    os.environ.get("FREAD_CCD"),
+    os.path.join(root, "bin", "pyfread_cpp", name),
+    os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "pyfread_cpp", name),
+  ]
+  for path in candidates:
+    if path and os.path.isfile(path):
+      return path
+  raise CCDException("Cannot find the ccd program. Build it with make in bin/pyfread_cpp/src or set FREAD_CCD.")
+
+
 
 def build_ccd_input(n, loop, c):
   txt = ""
@@ -173,8 +189,7 @@ def close_loop(n, loop, c, target_rmsd=0.15, iterations=5000):
   
   input = build_ccd_input(n, loop, c)
   
-  #p = subprocess.Popen("%s/cpp/ccd"%(os.path.dirname(sys.argv[0])), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
-  p = subprocess.Popen("%s/pyfread_cpp/ccd %f %d"%(os.path.dirname(sys.argv[0]), target_rmsd, iterations), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+  p = subprocess.Popen([find_ccd(), "%f" % target_rmsd, "%d" % iterations], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
   
   output, messages = p.communicate(input)
   error_code = p.wait()
