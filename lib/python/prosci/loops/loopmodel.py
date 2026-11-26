@@ -64,7 +64,8 @@ def get_loop_structure(dbdir, strucname, start, length):
         r = []
         i = -1
         for line in f:
-            line = line.decode()
+            if isinstance(line, (bytes, bytearray)):  # gzipped files are opened in binary mode
+                line = line.decode()
             if line.startswith('>'):
                 i += 1
                 if i >= start + length:
