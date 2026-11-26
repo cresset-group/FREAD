@@ -743,7 +743,7 @@ class Fread(object):
           strucdir = None
           self.no_structure_output = True
       
-      for db_group in dbdir.split(":"): # try these databases until we find something
+      for db_group in dbdir.split(os.pathsep): # try these databases until we find something
         databases = db_group.split("|") # combine results from all these databases
         self.set_db(databases[0])
         
