@@ -221,6 +221,8 @@ class Atom(object):
   
   def __init__(self, line=None):
     if line != None:
+      if isinstance(line, (bytes, bytearray)):  # gzipped files are opened in binary mode
+        line = line.decode()
       self.init(str(line))
     else:
       self.hetatm    = False
@@ -524,6 +526,8 @@ class Pdb(object):
         chaincodes = set([])
         must_renumber = False
         for item in data:
+          if isinstance(item, (bytes, bytearray)):  # gzipped files are opened in binary mode
+            item = item.decode()
           item = str(item)
           for line in item.splitlines():
             if line.startswith('CRYST1'):
